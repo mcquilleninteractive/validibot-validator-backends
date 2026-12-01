@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcquilleninteractive/validibot-validator-backends/badge)](https://scorecard.dev/viewer/?uri=github.com/mcquilleninteractive/validibot-validator-backends)
-[![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://www.docker.com/)
 
 [Available Validator Backends](#available-validator-backends) •
@@ -172,7 +172,7 @@ backend-local matchers or read `input_files[0]`.
 ### Prerequisites
 
 - Docker (or Podman)
-- Python 3.13+
+- Python 3.14+
 - [uv](https://github.com/astral-sh/uv) package manager
 - [just](https://github.com/casey/just) command runner
 
@@ -758,7 +758,7 @@ to `pyproject.toml`, then generate its lock and application SBOM. Edit
 `validator_backends/myvalidator/Dockerfile` to install only from that lock:
 
 ```dockerfile
-FROM python:3.13-slim@sha256:<reviewed-multi-platform-index-digest>
+FROM python:3.14-slim@sha256:<reviewed-multi-platform-index-digest>
 
 WORKDIR /app
 ENV PYTHONPATH=/app

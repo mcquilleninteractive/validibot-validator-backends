@@ -27,7 +27,11 @@ def report_fatal(exc: Exception, *, context: dict | None = None) -> None:
     try:
         import sentry_sdk  # type: ignore
 
-        with sentry_sdk.push_scope() as scope:
+        # ``new_scope`` forks the current scope so these tags stay attached to
+        # this one event. sentry-sdk 3 removed ``push_scope``; because this
+        # block swallows every exception, calling a removed API would silently
+        # drop the report instead of failing loudly.
+        with sentry_sdk.new_scope() as scope:
             if context:
                 for key, value in context.items():
                     scope.set_tag(key, value)

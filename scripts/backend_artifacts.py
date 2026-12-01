@@ -155,6 +155,9 @@ def render_application_sbom(backend: Backend) -> str:
     document = json.loads(exported)
     metadata = document.setdefault("metadata", {})
     metadata.pop("timestamp", None)
+    # This checked-in inventory describes locked dependencies. Exporter metadata
+    # belongs to build provenance and would make identical locks differ by uv version.
+    metadata.pop("tools", None)
     old_ref = str(metadata.get("component", {}).get("bom-ref", ""))
     new_ref = f"{backend.values['image_name']}@{backend.values['release_version']}"
     metadata["component"] = {

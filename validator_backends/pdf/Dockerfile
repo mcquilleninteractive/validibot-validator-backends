@@ -1,6 +1,6 @@
 # Isolated low-compute backend for bounded inspection of untrusted PDF
 # packages and their embedded or associated files.
-FROM python:3.13-slim@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 # Every build passes this backend's release_version from backends.toml.
 ARG VALIDATOR_BACKEND_VERSION
@@ -18,20 +18,25 @@ WORKDIR /app
 ENV PYTHONPATH=/app
 
 COPY validator_backends/pdf/requirements.lock /tmp/requirements.lock
-RUN python -m pip install --no-cache-dir --require-hashes --no-deps \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-cache-dir --no-deps \
+        "pip @ https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl#sha256=f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13" \
+    && python -m pip install --no-cache-dir --require-hashes --no-deps \
         -r /tmp/requirements.lock \
     && rm /tmp/requirements.lock
 
 # Bundle first-party terms, the lock-derived application SBOM, and a generated
 # report for the Python distributions actually installed in this image.
-RUN mkdir -p /app/legal/native-libraries/qpdf-12.3.2
+RUN mkdir -p /app/legal/native-libraries/qpdf-12.4.2
 COPY LICENSE NOTICE /app/legal/
 COPY validator_backends/pdf/legal/APPLICATION-SBOM.cdx.json \
     /app/legal/APPLICATION-SBOM.cdx.json
-COPY legal/qpdf-12.3.2/LICENSE.txt \
-    /app/legal/native-libraries/qpdf-12.3.2/LICENSE.txt
-COPY legal/qpdf-12.3.2/NOTICE.md \
-    /app/legal/native-libraries/qpdf-12.3.2/NOTICE.md
+COPY legal/qpdf-12.4.2/LICENSE.txt \
+    /app/legal/native-libraries/qpdf-12.4.2/LICENSE.txt
+COPY legal/qpdf-12.4.2/NOTICE.md \
+    /app/legal/native-libraries/qpdf-12.4.2/NOTICE.md
 COPY legal/license-policy.toml /tmp/license-policy.toml
 COPY scripts/generate_legal_artifacts.py /tmp/generate_legal_artifacts.py
 RUN python /tmp/generate_legal_artifacts.py \

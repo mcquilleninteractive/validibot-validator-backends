@@ -1,14 +1,14 @@
 # Runtime dependencies for the isolated PDF package validator.
-pydantic==2.13.4
-httpx==0.28.1
-google-cloud-storage==3.13.1
-google-auth==2.56.3
+pydantic==2.14.4
+httpx==0.29.0
+google-cloud-storage==3.17.2
+google-auth==2.63.1
 requests==2.34.2
-sentry-sdk==2.66.1
+sentry-sdk==3.0.2
 
 # Structural PDF inspection only. The pikepdf wheel bundles qpdf; this backend
 # does not include a renderer or execute document actions.
-pikepdf==10.11.0
+pikepdf==10.18.3
 
 # Validibot shared library containing the PDF envelope and output contracts.
 validibot-shared==0.28.0

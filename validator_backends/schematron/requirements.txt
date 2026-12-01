@@ -1,10 +1,10 @@
 # Runtime dependencies for the Schematron validator container.
-pydantic==2.13.4
-httpx==0.28.1
-google-cloud-storage==3.13.1
-google-auth==2.56.3
+pydantic==2.14.4
+httpx==0.29.0
+google-cloud-storage==3.17.2
+google-auth==2.63.1
 requests==2.34.2
-sentry-sdk==2.66.1
+sentry-sdk==3.0.2
 
 # Hardened-XML guard (defence in depth; Django pre-guards before dispatch).
 defusedxml==0.7.1
@@ -12,7 +12,7 @@ defusedxml==0.7.1
 # The XSLT 2.0 engine (ADR-2026-07-01 D4): SaxonC-HE via the Python wheel —
 # no JVM, in-process bindings, MPL-2.0 (license files are copied to
 # /app/THIRD_PARTY_NOTICES/saxonche/ in the Dockerfile).
-saxonche==13.0.0
+saxonche==13.1.1
 
 # Validibot shared library (from PyPI) — needs the Schematron envelope
 # contract + the canonical SVRL parser introduced in 0.12.0.

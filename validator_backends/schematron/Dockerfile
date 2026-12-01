@@ -16,7 +16,7 @@
 # it with the vendored SchXslt2 transpiler (schxslt2/) before running it
 # (D4b).
 
-FROM python:3.13-slim@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 # Backend wrapper version — decoupled from the Saxon pin in requirements.txt.
 # Every build reads the value from backends.toml.
@@ -39,7 +39,12 @@ ENV PYTHONPATH=/app
 
 # Copy requirements first (for layer caching).
 COPY validator_backends/schematron/requirements.lock /tmp/requirements.lock
-RUN python -m pip install --no-cache-dir --require-hashes --no-deps \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-cache-dir --no-deps \
+        "pip @ https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl#sha256=f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13" \
+    && python -m pip install --no-cache-dir --require-hashes --no-deps \
         -r /tmp/requirements.lock \
     && rm /tmp/requirements.lock
 

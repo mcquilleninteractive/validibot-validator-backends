@@ -376,3 +376,24 @@ def test_dockerignore_excludes_local_build_noise_and_secrets():
         "validator_backends/*/tests",
     }:
         assert required in ignored
+
+
+def test_every_workflow_action_is_pinned_to_a_full_commit_sha():
+    """Third-party actions must resolve to one exact, reviewable commit.
+
+    A mutable tag lets an upstream maintainer change code that runs with release
+    and attestation permissions. A truncated SHA is just as bad in a different
+    way: GitHub refuses it, so the job fails before it runs. That is easy to miss
+    for a scheduled workflow such as PDF fuzzing, which nobody watches on push.
+    """
+    workflow_dir = REPO_ROOT / ".github" / "workflows"
+    uses_pattern = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<ref>\S+)", re.MULTILINE)
+    workflows = sorted(workflow_dir.glob("*.yml"))
+    assert workflows
+
+    for workflow in workflows:
+        for match in uses_pattern.finditer(workflow.read_text(encoding="utf-8")):
+            action, _, revision = match.group("ref").partition("@")
+            assert re.fullmatch(r"[0-9a-f]{40}", revision), (
+                f"{workflow.name}: {action} must be pinned to a full commit SHA, not {revision!r}"
+            )

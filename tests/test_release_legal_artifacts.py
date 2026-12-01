@@ -11,14 +11,45 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from scripts.backend_artifacts import check, render_artifacts
+from scripts.backend_artifacts import check, render_application_sbom, render_artifacts
 from scripts.backend_inventory import validated_backends
 from scripts.generate_legal_artifacts import installed_records, load_policy
 
 
+if TYPE_CHECKING:
+    import pytest
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = REPO_ROOT / "legal" / "license-policy.toml"
+
+
+def test_application_sbom_is_independent_of_exporter_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Local and CI exporters must agree when the dependency inventory is unchanged."""
+    exported: dict[str, Any] = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "metadata": {"component": {"bom-ref": "project"}},
+        "components": [{"type": "library", "name": "certifi", "version": "2026.10.19"}],
+        "dependencies": [{"ref": "project", "dependsOn": []}],
+    }
+
+    def export(_arguments: list[str]) -> str:
+        """Keep the dependency graph fixed while varying exporter provenance."""
+        return json.dumps(exported)
+
+    monkeypatch.setattr("scripts.backend_artifacts._run_uv", export)
+    backend = validated_backends()[0]
+    documents = []
+    for version in ("0.11.19", "0.13.5"):
+        exported["metadata"]["tools"] = [{"name": "uv", "version": version}]
+        documents.append(render_application_sbom(backend))
+
+    assert documents[0] == documents[1]
 
 
 def test_generated_locks_and_application_sboms_match_uv_lock():
@@ -49,10 +80,22 @@ def test_installed_python_environment_passes_reviewed_license_policy():
     assert all(record.license_expression in policy.allowed_expressions for record in records)
 
 
+def test_backend_installers_bootstrap_patched_pip_with_a_verified_wheel() -> None:
+    """Image builds must replace pip's vulnerable bundled CA store before fetching deps."""
+    expected_wheel = (
+        "pip-26.3-py3-none-any.whl#sha256="
+        "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+    )
+    for backend in validated_backends():
+        dockerfile = (REPO_ROOT / backend.values["dockerfile"]).read_text(encoding="utf-8")
+        assert "apt-get install -y --no-install-recommends ca-certificates" in dockerfile
+        assert dockerfile.index(expected_wheel) < dockerfile.index("--require-hashes")
+
+
 def test_every_backend_dockerfile_embeds_legal_artifacts_and_minimal_source():
     """No release image may omit notices or absorb unrelated backend files."""
     expected_base = (
-        "python:3.13-slim@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91"
+        "python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604"
     )
     for backend in validated_backends():
         dockerfile = (REPO_ROOT / backend.values["dockerfile"]).read_text(encoding="utf-8")
@@ -79,9 +122,9 @@ def test_energyplus_builder_and_upstream_archive_are_immutable():
     )
 
     assert (
-        "FROM ubuntu:22.04@sha256:3b06811b2afd352be909dd088a004166d665dc76d38b13eada33522a9d915c6f"
+        "FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db"
     ) in dockerfile
-    assert "FROM ubuntu:22.04 AS" not in dockerfile
+    assert "FROM ubuntu:26.04 AS" not in dockerfile
     assert "--https-only --secure-protocol=TLSv1_2" in dockerfile
     assert "e454fecd0f40be2e7ad8b574722b58ef8b9adc15aadfa31716f1c70a93ced4da" in dockerfile
     assert "sha256sum --check --strict -" in dockerfile
@@ -98,10 +141,10 @@ def test_pdf_image_bundles_the_native_qpdf_license_and_notice():
     dockerfile = (REPO_ROOT / "validator_backends" / "pdf" / "Dockerfile").read_text(
         encoding="utf-8"
     )
-    qpdf_legal_dir = REPO_ROOT / "legal" / "qpdf-12.3.2"
+    qpdf_legal_dir = REPO_ROOT / "legal" / "qpdf-12.4.2"
 
-    assert "legal/qpdf-12.3.2/LICENSE.txt" in dockerfile
-    assert "legal/qpdf-12.3.2/NOTICE.md" in dockerfile
+    assert "legal/qpdf-12.4.2/LICENSE.txt" in dockerfile
+    assert "legal/qpdf-12.4.2/NOTICE.md" in dockerfile
     assert (
         (qpdf_legal_dir / "LICENSE.txt").read_text(encoding="utf-8").startswith("Apache License")
     )

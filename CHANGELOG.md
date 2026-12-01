@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Run every backend image on Python 3.14 (`python:3.14-slim`, Debian trixie)
+  and bootstrap pip 26.3 from a hash-verified wheel. The EnergyPlus builder
+  stage moves to Ubuntu 26.04; the bundled EnergyPlus 25.2.0 release asset and
+  its digest are unchanged. Runtime pins move to their latest releases,
+  including sentry-sdk 3, httpx 0.29, pikepdf 10.18.3 (bundling qpdf 12.4.2),
+  SaxonC-HE 13.1.1, pySHACL 0.40.2, and lxml 6.2.1. Fatal-error reporting uses
+  Sentry's `new_scope`, because sentry-sdk 3 removed `push_scope`.
 - Align every backend with the published `validibot-shared==0.28.0` contract,
   in which exact required port keys are the only file-selection identity.
   Direct requirements, hash locks, application SBOMs, and inventory

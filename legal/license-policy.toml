@@ -7,6 +7,11 @@ allowed_expressions = [
   "Apache-2.0",
   "Apache-2.0 OR BSD-3-Clause",
   "Apache-2.0 OR BSD-2-Clause",
+  # Reviewed 2026-12-02 for cmake, a required dependency of FMPy in the FMU
+  # image. From 4.5 the wheel declares both licenses it always carried: the
+  # Python packaging is Apache-2.0 and the bundled CMake binary is BSD-3-Clause.
+  # Both are individually allowed above, and their conjunction adds no new duty.
+  "Apache-2.0 AND BSD-3-Clause",
   "BSD-2-Clause",
   "BSD-3-Clause",
   "CC0-1.0",

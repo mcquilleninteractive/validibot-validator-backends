@@ -3,22 +3,22 @@
 # The RDF stack is pinned to the SAME versions as the community validibot repo
 # (validibot/pyproject.toml) so the container's parsing/validation behaviour
 # matches what authors test against. Keep these in lockstep on every bump.
-pydantic==2.13.4
-httpx==0.28.1
-google-cloud-storage==3.13.1
-google-auth==2.56.3
+pydantic==2.14.4
+httpx==0.29.0
+google-cloud-storage==3.17.2
+google-auth==2.63.1
 requests==2.34.2
-sentry-sdk==2.66.1
+sentry-sdk==3.0.2
 defusedxml==0.7.1
 
 # RDF / SHACL stack (matches validibot community pins).
 rdflib==7.6.0
-pyshacl==0.40.1
+pyshacl==0.40.2
 owlrl==7.6.2
 # lxml: pin a version at or above the 6.1.0 CVE-2026-41066 XXE fix. It is not
 # on the SHACL critical path: rdflib uses its own SAX parser and we layer
 # defusedxml + the XXE regex in front, but lxml ships as an rdflib dependency.
-lxml==6.1.1
+lxml==6.2.1
 
 # Validibot shared library (from PyPI).
 # Pin exact version to bust Docker layer cache on upgrades.

@@ -122,11 +122,11 @@ A fresh release ships these values:
 | Backend | Wrapper version | Bundled library |
 |---|---|---|
 | EnergyPlus | `0.16.4` (`backends.toml`) | EnergyPlus 25.2.0 (downloaded in the Dockerfile) |
-| FMU | `0.15.8` (`backends.toml`) | FMPy 0.3.30 |
-| SHACL | `0.15.8` (`backends.toml`) | pySHACL 0.40.1 |
-| Schematron | `0.15.8` (`backends.toml`) | SaxonC-HE 13.0.0 |
+| FMU | `0.15.8` (`backends.toml`) | FMPy 0.3.32 |
+| SHACL | `0.15.8` (`backends.toml`) | pySHACL 0.40.2 |
+| Schematron | `0.15.8` (`backends.toml`) | SaxonC-HE 13.1.1 |
 | Portfolio Manager | `0.16.8` (`backends.toml`) | openpyxl 3.1.5 and xlrd 2.0.2 |
-| PDF | `0.1.3` (`backends.toml`) | pikepdf 10.11.0 with qpdf 12.3.2 |
+| PDF | `0.1.3` (`backends.toml`) | pikepdf 10.18.3 with qpdf 12.4.2 |
 
 Bumping the wrapper version does NOT imply bumping the bundled library,
 and vice versa. They iterate independently.
